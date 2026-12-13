@@ -1,0 +1,118 @@
+@model IEnumerable<EmployeLigneViewModel>
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Employés";
+    var recherche = ViewData["Recherche"] as string;
+    var roleFiltre = ViewData["RoleFiltre"] as string;
+    var nbSansRole = ViewData["NbSansRole"] as int? ?? 0;
+    var monId = UserManager.GetUserId(User);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Employés</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Nouvel employé</a>
+</div>
+
+<partial name="_Messages" />
+
+@if (nbSansRole > 0 && roleFiltre != "SansRole")
+{
+    <div class="alert alert-warning">
+        @nbSansRole compte(s) créé(s) par la page Inscription n'ont pas encore de rôle, donc aucun accès.
+        <a asp-action="Index" asp-route-role="SansRole" class="alert-link">Les afficher</a>
+    </div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input name="recherche" value="@recherche" class="form-control" placeholder="Nom, prénom ou email" />
+    </div>
+    <div class="col-md-3">
+        <select name="role" class="form-select" asp-items="@ListeFiltreRoles(roleFiltre)">
+            <option value="">Tous les rôles</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+        <a asp-action="Index" class="btn btn-link">Tout afficher</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Aucun employé trouvé.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Poste</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr class="@(e.Actif ? "" : "table-secondary")">
+                        <td>@e.NomComplet</td>
+                        <td>@e.Email</td>
+                        <td>@e.Telephone</td>
+                        <td>@e.Poste</td>
+                        <td>
+                            @if (e.Role == null)
+                            {
+                                <span class="badge bg-warning text-dark">Sans rôle</span>
+                            }
+                            else
+                            {
+                                <span class="badge @CouleurRole(e.Role)">@e.Role</span>
+                            }
+                        </td>
+                        <td>@(e.Actif ? "Actif" : "Désactivé")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary">Détails</a>
+                            <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm @(e.Role == null ? "btn-warning" : "btn-outline-primary")">
+                                @(e.Role == null ? "Attribuer un rôle" : "Modifier")
+                            </a>
+                            @if (e.Id != monId)
+                            {
+                                <form asp-action="BasculerActif" asp-route-id="@e.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('@(e.Actif ? "Désactiver ce compte ?" : "Réactiver ce compte ?")');">
+                                    <button type="submit" class="btn btn-sm @(e.Actif ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(e.Actif ? "Désactiver" : "Activer")
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@functions {
+    private static string CouleurRole(string role) => role switch
+    {
+        RolesMagasin.Admin => "bg-danger",
+        RolesMagasin.Vendeur => "bg-primary",
+        RolesMagasin.Magasinier => "bg-success",
+        _ => "bg-secondary"
+    };
+
+    private static List<SelectListItem> ListeFiltreRoles(string? choisi)
+    {
+        var items = RolesMagasin.Tous
+            .Select(r => new SelectListItem(r, r, r == choisi))
+            .ToList();
+        items.Add(new SelectListItem("Sans rôle", "SansRole", choisi == "SansRole"));
+        return items;
+    }
+}

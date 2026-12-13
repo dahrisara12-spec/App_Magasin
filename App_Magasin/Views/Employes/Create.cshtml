@@ -1,0 +1,24 @@
+@model EmployeFormViewModel
+@{
+    ViewData["Title"] = "Nouvel employé";
+}
+
+<h1 class="h3">Nouvel employé</h1>
+<p class="text-muted">Le compte est créé avec le rôle choisi : l'employé se connecte avec son email et ce mot de passe.</p>
+
+<div class="row">
+    <div class="col-lg-9">
+        <form asp-action="Create" method="post">
+            <partial name="_FormulaireEmploye" model="Model" />
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,29 @@
+@model EmployeLigneViewModel
+@{
+    ViewData["Title"] = "Détails de l'employé";
+}
+
+<h1 class="h3">@Model.NomComplet</h1>
+
+<dl class="row mt-3">
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Téléphone</dt>
+    <dd class="col-sm-9">@(Model.Telephone ?? "-")</dd>
+
+    <dt class="col-sm-3">Poste</dt>
+    <dd class="col-sm-9">@(Model.Poste ?? "-")</dd>
+
+    <dt class="col-sm-3">Date d'embauche</dt>
+    <dd class="col-sm-9">@(Model.DateEmbauche?.ToString("dd/MM/yyyy") ?? "-")</dd>
+
+    <dt class="col-sm-3">Rôle</dt>
+    <dd class="col-sm-9">@(Model.Role ?? "Aucun (compte inscrit, en attente)")</dd>
+
+    <dt class="col-sm-3">Statut</dt>
+    <dd class="col-sm-9">@(Model.Actif ? "Actif" : "Désactivé : ne peut plus se connecter")</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Modifier</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>

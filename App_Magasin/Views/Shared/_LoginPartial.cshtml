@@ -1,0 +1,40 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav align-items-lg-center">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var utilisateur = await UserManager.GetUserAsync(User);
+        var nomAffiche = !string.IsNullOrWhiteSpace(utilisateur?.Prenom) ? utilisateur.Prenom : User.Identity?.Name;
+        var role = RolesMagasin.Tous.FirstOrDefault(r => User.IsInRole(r));
+
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Mon compte">
+                Bonjour @nomAffiche
+                @if (role != null)
+                {
+                    <span class="badge bg-secondary ms-1">@role</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark ms-1">Sans rôle</span>
+                }
+            </a>
+        </li>
+        <li class="nav-item">
+            <form class="form-inline" method="post" asp-area="Identity" asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button type="submit" class="nav-link btn btn-link text-dark">Déconnexion</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Inscription</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Connexion</a>
+        </li>
+    }
+</ul>

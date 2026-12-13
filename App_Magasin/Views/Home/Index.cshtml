@@ -1,0 +1,98 @@
+@model TableauDeBordViewModel
+@{
+    ViewData["Title"] = "Accueil";
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+}
+
+@if (!Model.Connecte)
+{
+    <div class="text-center py-5">
+        <h1 class="display-5">Gestion d'un magasin</h1>
+        <p class="lead text-muted">Stocks, ventes, achats et employés dans une seule application.</p>
+        <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Login">Connexion</a>
+        <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Register">Inscription</a>
+    </div>
+}
+else if (Model.Role == null)
+{
+    <h1 class="h3">Bonjour @Model.Prenom</h1>
+    <div class="alert alert-warning mt-3">
+        Votre compte est créé, mais il n'a pas encore de rôle.
+        Demandez à l'administrateur du magasin de vous attribuer un rôle (Vendeur ou Magasinier) :
+        vous aurez alors accès aux pages correspondantes.
+    </div>
+}
+else
+{
+    <h1 class="h3 mb-1">Bonjour @Model.Prenom</h1>
+    <p class="text-muted">Connecté en tant que <strong>@Model.Role</strong></p>
+
+    <partial name="_Messages" />
+
+    <div class="row g-3 mt-1">
+        @if (Model.Role == RolesMagasin.Admin || Model.Role == RolesMagasin.Vendeur)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Ventes aujourd'hui</div>
+                        <div class="fs-3 fw-semibold">@Model.NbVentesJour</div>
+                        <div class="small">@Model.ChiffreAffairesJour.ToString("N2", fr) DH HT</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Clients</div>
+                        <div class="fs-3 fw-semibold">@Model.NbClients</div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Produits</div>
+                    <div class="fs-3 fw-semibold">@Model.NbProduits</div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Role == RolesMagasin.Admin || Model.Role == RolesMagasin.Magasinier)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100 @(Model.NbAlertes > 0 ? "border-danger" : "")">
+                    <div class="card-body">
+                        <div class="text-muted small">Produits en alerte</div>
+                        <div class="fs-3 fw-semibold @(Model.NbAlertes > 0 ? "text-danger" : "")">@Model.NbAlertes</div>
+                        <div class="small">rupture ou stock faible</div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.Role == RolesMagasin.Admin)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Comptes employés</div>
+                        <div class="fs-3 fw-semibold">@Model.NbEmployes</div>
+                        @if (Model.NbSansRole > 0)
+                        {
+                            <a class="small text-danger" asp-controller="Employes" asp-action="Index" asp-route-role="SansRole">
+                                @Model.NbSansRole sans rôle à traiter
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="small" asp-controller="Employes" asp-action="Index">Gérer les employés</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

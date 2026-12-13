@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - App_Magasin</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/App_Magasin.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        bool estAdmin = User.IsInRole(RolesMagasin.Admin);
+        bool estVendeur = User.IsInRole(RolesMagasin.Vendeur);
+        bool estMagasinier = User.IsInRole(RolesMagasin.Magasinier);
+    }
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-toggleable-lg navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">App_Magasin</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Afficher le menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
+                        </li>
+
+                        @* ---------- Ventes (Personne 2) : Admin, Vendeur ---------- *@
+                        @if (estAdmin || estVendeur)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Ventes</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Ventes" asp-action="Index">Ventes</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Factures" asp-action="Index">Factures</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="CommandesClients" asp-action="Index">Commandes clients</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Clients" asp-action="Index">Clients</a></li>
+                                </ul>
+                            </li>
+                        }
+
+                        @* ---------- Stock (Personne 3) : produits visibles par tous les employés ---------- *@
+                        @if (estAdmin || estVendeur || estMagasinier)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Stock
+                                    @* Personne 3 : badge du nombre d'alertes ici (ViewComponent) *@
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Produits" asp-action="Index">Produits</a></li>
+                                    @if (estAdmin || estMagasinier)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Categories" asp-action="Index">Catégories</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Produits" asp-action="Alertes">Alertes de stock</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+
+                        @* ---------- Achats (Personne 3) : Admin, Magasinier ---------- *@
+                        @if (estAdmin || estMagasinier)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Achats</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Fournisseurs" asp-action="Index">Fournisseurs</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="CommandesFournisseurs" asp-action="Index">Commandes fournisseurs</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Retours" asp-action="Index">Retours et remboursements</a></li>
+                                </ul>
+                            </li>
+                        }
+
+                        @* ---------- Employés (Personne 1) : Admin ---------- *@
+                        @if (estAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Employes" asp-action="Index">Employés</a>
+                            </li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; @DateTime.Now.Year - App_Magasin - Gestion d'un magasin
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

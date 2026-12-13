@@ -1,0 +1,16 @@
+@* Messages après une action (TempData["Succes"] ou TempData["Erreur"]).
+   Utilisable par toute l'équipe : <partial name="_Messages" /> *@
+@if (TempData["Succes"] is string succes)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @succes
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+@if (TempData["Erreur"] is string erreur)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @erreur
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}

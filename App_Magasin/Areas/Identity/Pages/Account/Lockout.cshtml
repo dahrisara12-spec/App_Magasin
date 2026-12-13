@@ -1,0 +1,11 @@
+@page
+@model LockoutModel
+@{
+    ViewData["Title"] = "Compte bloqué";
+}
+
+<div class="text-center py-5">
+    <h1 class="h3 text-danger">Compte bloqué</h1>
+    <p>Ce compte a été désactivé par l'administrateur du magasin. Contactez-le pour le réactiver.</p>
+    <a class="btn btn-outline-secondary" asp-area="" asp-controller="Home" asp-action="Index">Retour à l'accueil</a>
+</div>
